@@ -75,6 +75,70 @@ function toast(message) {
   }, 1800);
 }
 
+async function copyText(text) {
+  if (
+    navigator.clipboard &&
+    typeof navigator.clipboard.writeText === "function" &&
+    window.isSecureContext
+  ) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to execCommand on HTTP or when the Clipboard API rejects.
+    }
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.readOnly = true;
+  textarea.setAttribute("aria-hidden", "true");
+  textarea.style.position = "fixed";
+  textarea.style.top = "0";
+  textarea.style.left = "-9999px";
+  textarea.style.opacity = "0";
+  textarea.style.fontSize = "16px";
+
+  const selection = document.getSelection();
+  const previousRanges = [];
+  if (selection) {
+    for (let i = 0; i < selection.rangeCount; i += 1) {
+      previousRanges.push(selection.getRangeAt(i).cloneRange());
+    }
+  }
+  const previousActive = document.activeElement;
+
+  document.body.appendChild(textarea);
+  try {
+    try {
+      textarea.focus({ preventScroll: true });
+    } catch {
+      textarea.focus();
+    }
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    return Boolean(ok);
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+    if (selection) {
+      selection.removeAllRanges();
+      for (const range of previousRanges) {
+        selection.addRange(range);
+      }
+    }
+    if (previousActive && typeof previousActive.focus === "function") {
+      try {
+        previousActive.focus({ preventScroll: true });
+      } catch {
+        previousActive.focus();
+      }
+    }
+  }
+}
+
 function avatar(feedTitle, color) {
   return el("div", {
     class: "avatar",
@@ -255,12 +319,9 @@ function renderPost(item) {
   actions.appendChild(
     actionButton(ICONS.copy, "URLをコピー", async () => {
       if (!item.link) return;
-      try {
-        await navigator.clipboard.writeText(item.link);
-        toast("URLをコピーしました");
-      } catch {
-        toast("コピーできませんでした");
-      }
+      const ok = await copyText(item.link);
+      if (ok) toast("URLをコピーしました");
+      else toast("コピーできませんでした");
     })
   );
   actions.appendChild(
