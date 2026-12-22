@@ -24,6 +24,7 @@ log = logging.getLogger("x-rss-reader")
 _refresh_lock = asyncio.Lock()
 _ogp_task: asyncio.Task | None = None
 _poll_task: asyncio.Task | None = None
+_startup_task: asyncio.Task | None = None
 _stop = asyncio.Event()
 
 
@@ -48,13 +49,15 @@ async def refresh_feed(feed_id: int) -> dict[str, Any]:
         inserted = db.upsert_items(feed_id, parsed.items)
         schedule_ogp()
         updated = db.get_feed(feed_id)
-        assert updated is not None
+        if updated is None:
+            return {"id": feed_id, "inserted": inserted}
         updated["inserted"] = inserted
         return updated
     except (FetchError, FeedParseError, InvalidURL) as exc:
         db.update_feed(feed_id, last_fetched_at=db.utcnow(), last_error=str(exc)[:500])
         updated = db.get_feed(feed_id)
-        assert updated is not None
+        if updated is None:
+            return {"id": feed_id, "inserted": 0}
         updated["inserted"] = 0
         return updated
 
@@ -149,12 +152,13 @@ async def poll_loop() -> None:
             log.exception("scheduled refresh failed")
 
 
-async def start_background(startup_fetch: bool) -> None:
-    global _poll_task
+async def start_background(*, startup_fetch: bool, poll: bool) -> None:
+    global _poll_task, _startup_task
     _stop.clear()
     if startup_fetch:
-        asyncio.create_task(_startup_fetch())
-    _poll_task = asyncio.create_task(poll_loop())
+        _startup_task = asyncio.create_task(_startup_fetch())
+    if poll:
+        _poll_task = asyncio.create_task(poll_loop())
 
 
 async def _startup_fetch() -> None:
@@ -165,12 +169,13 @@ async def _startup_fetch() -> None:
 
 
 async def stop_background() -> None:
-    global _poll_task, _ogp_task
+    global _poll_task, _ogp_task, _startup_task
     _stop.set()
-    tasks = [t for t in (_poll_task, _ogp_task) if t is not None]
+    tasks = [t for t in (_poll_task, _ogp_task, _startup_task) if t is not None]
     for task in tasks:
         task.cancel()
     if tasks:
         await asyncio.gather(*tasks, return_exceptions=True)
     _poll_task = None
     _ogp_task = None
+    _startup_task = None

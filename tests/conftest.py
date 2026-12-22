@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ipaddress
 import os
 from pathlib import Path
 
@@ -14,6 +15,21 @@ from app.main import app  # noqa: E402
 from app.parser import ParsedItem  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def public_dns_for_hostnames(monkeypatch):
+    """Keep hostname checks independent of sandbox DNS that maps names to 198.18.0.0/15."""
+    from app import urls
+
+    real_resolve = urls.resolve_host_ips
+
+    def wrapped(host: str):
+        if urls.parse_ip_literal(host) is not None:
+            return real_resolve(host)
+        return [ipaddress.ip_address("1.1.1.1")]
+
+    monkeypatch.setattr(urls, "resolve_host_ips", wrapped)
 
 
 @pytest.fixture
