@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>ホーム / x-rss-reader</title>
+    <link rel="icon" href="./static/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./static/css/app.css" />
+  </head>
+  <body>
+    <div id="app" class="shell">
+      <aside class="left-rail" aria-label="メインナビゲーション">
+        <a class="brand" href="#/" data-nav="home" title="ホーム">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28">
+              <rect width="32" height="32" rx="8" fill="#1d9bf0" />
+              <path d="M8 22c6.5 0 11.2-3.4 13.2-8.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="9.2" cy="22.2" r="2.1" fill="#fff" />
+              <path d="M8.2 16.4c3.6 0 6.3-1.9 7.5-4.7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M18.2 8.2 24.6 16 18.2 23.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M24.8 8.2 18.4 16 24.8 23.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </a>
+        <nav class="nav-list">
+          <a class="nav-item" href="#/" data-nav="home">
+            <span class="nav-icon" data-icon="home"></span>
+            <span class="nav-label">ホーム</span>
+          </a>
+          <a class="nav-item" href="#/bookmarks" data-nav="bookmarks">
+            <span class="nav-icon" data-icon="bookmark"></span>
+            <span class="nav-label">ブックマーク</span>
+          </a>
+          <a class="nav-item" href="#/settings" data-nav="settings">
+            <span class="nav-icon" data-icon="settings"></span>
+            <span class="nav-label">設定</span>
+          </a>
+        </nav>
+        <button type="button" class="cta" id="refresh-btn">
+          <span class="cta-icon nav-icon" data-icon="refresh"></span>
+          <span class="cta-label">今すぐ更新</span>
+          <span class="spinner" hidden></span>
+        </button>
+      </aside>
+
+      <main class="center-col">
+        <header class="timeline-header" id="timeline-header">
+          <div class="header-title-row">
+            <h1 id="view-title">ホーム</h1>
+          </div>
+          <div class="tabs" id="feed-tabs" role="tablist"></div>
+        </header>
+        <section id="timeline-view" class="timeline" aria-live="polite"></section>
+        <section id="settings-view" class="settings" hidden></section>
+      </main>
+
+      <aside class="right-rail">
+        <form class="search-pill" id="search-form" role="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="search-input" type="search" placeholder="検索" autocomplete="off" />
+        </form>
+        <section class="side-card" id="feeds-card">
+          <h2>登録フィード</h2>
+          <div id="feed-list"></div>
+        </section>
+      </aside>
+    </div>
+
+    <nav class="bottom-nav" aria-label="モバイルナビ">
+      <a href="#/" data-nav="home" class="bottom-item"><span class="nav-icon" data-icon="home"></span><span>ホーム</span></a>
+      <a href="#/bookmarks" data-nav="bookmarks" class="bottom-item"><span class="nav-icon" data-icon="bookmark"></span><span>ブックマーク</span></a>
+      <a href="#/settings" data-nav="settings" class="bottom-item"><span class="nav-icon" data-icon="settings"></span><span>設定</span></a>
+      <button type="button" class="bottom-item" id="refresh-btn-mobile"><span class="nav-icon" data-icon="refresh"></span><span>更新</span></button>
+    </nav>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="./static/js/app.js"></script>
+  </body>
+</html>
